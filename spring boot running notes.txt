@@ -1,0 +1,191 @@
+                                                                      Spring Boot
+
+
+API :- Application Programming Interface is the medium that allows two applications to communicate with each other. 
+
+REST API:- REST stands for Representational state transfer. REST API follows REST architectural rules to enable the communication between the applications over HTTP requests.
+
+(if an API follows REST architectural rules, then it is called as REST API)
+
+Rules of REST architecture:-
+1. client-server architecture
+2. Statelessness :- Every request from the client must contain all the information required by server to process that request. The server should not maintain client information in the session between the requests
+3. Cacheability :- The ability to cache the response. 
+4. Uniform Interface:- The client and server should communicate through a standardized and consistent interface
+5. Layered System :- The application should be divided into multiple layers based on their operations . 
+
+ lifecyle or what happens when the client hits a spring boot REST API end point.
+
+1. Request received by embedded Tomcat server
+
+2. Tomcat passes that request to DispatcherServlet
+
+3. Dispatcher servlet passes the request to handler mapping and HandlerMapping maps the request to the method
+
+4. HandlerAdapter invokes the method and gets the response
+
+5. @ResponseBody converts the java object into json object as response with the help of HTTPMessageConverter
+
+6. Response received by the client
+
+
+Request Types in REST architecture :- 
+
+=> Post
+=> Get
+=> Put
+=> delete
+
+Http status codes:- A status code is a number sent by the server as a response to the request.
+
+1XX  => informational
+
+2XX => Sucess [200 -> OK, 201 -> created, 202-> Accepted,  204 -> no content]
+
+3XX => Redirection [301 - > Moved Permanently, 302 -> Found, 304 -> Not Modified ] 
+
+4XX => client errors [400 -> Bad request , 401 -> Unauthorized , 403 -> Forbidden, 404 -> not found]
+
+5XX => Server erros [500 -> Internal Server Error, 503 -> Service unavailable]
+
+In REST, we create URIs that points to the resources.
+
+Rules to design REST URL's
+=> use nouns , not verbs :- url should be on what we are working not what we are doing
+  ex:- @GetMapping("users")
+       @PostMapping("users")
+       @DeleteMapping("users")
+
+=> use plural nouns
+
+=> use path parameters for resources when we want to fetch the data(include the id in the url path).
+   ex:- @GetMapping("students/2")
+
+=> use sub resources for relationship. 
+   ex:-  @GetMapping("departments/1/employees")
+
+=> keep in lowercase and hypens
+
+=> Avoid deep nesting
+    ex:- @GetMapping("users/12/orders/8/items/4/delete")
+
+=> use query parameters for filtering and sorting
+         ex:- /products?category=pizza
+
+maintain base urls for clean and flexible code readability. 
+
+=> Avoid using File extensions in the URLs
+
+=> use versioning in the URL's :- 
+         when API is upgraded or evolved, we don't want to break the existing clients. 
+
+ex:- api/v1/users
+     api/v2/users
+
+JSON:- java script object notation
+
+why only JSOn in spring boot?
+1. Lightweight, it is fast to send the information along with the requests. 
+2. Human readable. 
+3. Machine Friendly  (it's easy for the software to parse and use)
+
+
+Due to above reasons, The json has became the default data format for REST API around the world. 
+
+Http Headers for serialization:- 
+
+content-type:- This specifies the server the format of data that is being sent in the request
+
+Accept:- This specifies the server what kind of response the client accepts. 
+
+HTTP v/s HTTPs :- 
+
+Http :- 1. The foundation of the communication on the web. 
+        2. No encryption
+        3. port no:- 8080 or 80
+        4. SSL certificate is not required
+
+HTTPs :- 1. The secured version of HTTP
+         2. Encrypted
+         3. port no:- 443
+         4. SSL or TLS certificate is required. 
+
+Rest api and SOAP apis :- 
+
+Rest Api :- 1. it is an architectural style that uses standard http , supports json and other formats and it is simple and speed. 
+            2. uses resources and http methods
+            3. Light weight 
+            4. Must be stateless
+            5. supports caching
+
+SOAP Api :- 1. Soap API is a messaging protocol that uses XML and SMTP requests
+            2. uses service operations and SOAP messages
+            3. Relatively Heavy weight. 
+            4. can support stateful or stateless communication
+            5. caching is less. 
+
+@SpringBootApplication :- This annotation is basically used above the main class in spring boot projects. This annotation is the combination of 3 annotations. @ComponentScan , @SpringBootConfiguration, @EnableAutoConfiguration. This annotation scans the component classes and auto injects all the dependencies. 
+
+@RestController:- @RestController is used to handle the HTTP requests in REST API and returns the json as response. @RestController is the combination of 2 annotatations, they are :- @Controller and @ResponseBody
+
+@ResponseBody :- @ResponseBody is used to convert java object into json object as response
+@RequestBody:- @RequestBody is used to convert json object into java object. @RequestBody internally uses HTTPMessageConverter to convert json into java object
+
+save() is used to save or update the data
+delete()/deleteById() are used to delete the data
+find()/findById() is used to fetch the data 
+
+Difference save and saveAndFlush method (spring boot) :- 
+save:- save() or persist() saves the data in persistence context and later the data is saved into DB by transaction
+saveAndFlush:- This method flushes the data into DB simultaneously along with persistence context.
+
+ResponseEntity:-
+1. ResponseEntity is a class that represents the whole HTTP response, status code, headers and body. so we can use that to configure the HTTP response.  
+
+DTO :- Data Transfer Object is used to exchange the information by client and server. 
+
+Advantages:- 
+=> Avoid sharing sensitive information
+=> we can avoid sensitive data to get updated automatically. 
+ex:- student has id,name,password. user wants to update only id , name. if we directly do without dto, sensitive info like password can become null. 
+
+@ControllerAdvice      vs  @RestControllerAdvice
+@ControllerAdvice:- @ControllerAdvice is used to handle the exceptions in spring mvc (web applications). it can return views as response when any exceptions are found. 
+
+@RestControllerAdvice:-  @RestControllerAdvice is the combination of @ControllerAdvice and @ResponseBody. @RestControllerAdvice is used to handle the exceptions in REST api's in spring boot. it returns the json objects as response. 
+
+@ExceptionHandler:- @ExceptionHandler is used to handle specific exceptions thrown by the service/controller methods and return a customized HTTP response instead of the default error responses. it is a method level annotation
+
+@Profile :- @Profile is used to register a bean in Ioc container only when the specific profile is active. 
+
+
+Spring Boot Actuator:- 
+     Spring boot actuators provides production ready features such as monitoring, metrics and health checks. 
+
+To enable the endpoints in spring boot actuators, just add this below in application.properties
+management.endpoints.web.exposure.include=*
+management.endpoint.health.show-details=always
+
+url:- http://localhost:8080/actuator
+
+@Operation, @Tag, @OpenApiDefinition
+
+@Transactional in spring boot :-
+@Transactional is used to manage database transactions automatically in spring. @Transactional ensures that the group of operations are performed under unit. 
+    a. if all the operations succeed -> commit
+    b. if an operation fails with a RTE -> all the operations will be rollback from db
+
+
+
+@Cacheable is used to store the information , so that if the client tries to fetch the same info multiple times, the data is directly retrieved from the cache without executing the method again. 
+
+
+
+
+
+
+
+     
+
+
+
